@@ -73,11 +73,16 @@ function renderAt(path: string) {
   );
 }
 
-/** Basics and preferences lead to the final kitchen step. */
+/** Follow the customer wizard through to the final review. */
 async function generatePlan(): Promise<void> {
   await userEvent.click(await screen.findByRole("radio", { name: /Aldi UK/ }));
-  for (let step = 0; step < 2; step += 1) {
+  for (const heading of [
+    /set your weekly budget/i, /how many people are you cooking for/i, /which meals should we plan/i,
+    /which days are you cooking/i, /how long can dinner take/i, /what sounds good this week/i,
+    /anything we must include or avoid/i, /what is already in your kitchen/i, /review your week/i,
+  ]) {
     await userEvent.click(screen.getByRole("button", { name: /continue/i }));
+    expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
   }
   await userEvent.click(screen.getByRole("button", { name: /generate my plan/i }));
 }
@@ -250,11 +255,11 @@ describe("opening the planner directly", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("keeps catalogue readiness visible where the plan is generated", async () => {
+  it("offers a selectable supermarket without showing the developer catalogue panel", async () => {
     renderAt("/plan");
 
-    const card = await screen.findByRole("complementary", { name: /catalogue/i });
-    expect(await within(card).findByText(/^ready$/i)).toBeInTheDocument();
+    expect(await screen.findByRole("radio", { name: /Aldi UK/i })).toBeEnabled();
+    expect(screen.queryByRole("complementary", { name: /catalogue/i })).not.toBeInTheDocument();
   });
 
   it("depends on no location hash to reach the planning controls", async () => {

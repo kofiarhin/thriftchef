@@ -89,7 +89,11 @@ describe("mapServerFieldToFormField", () => {
     expect(mapServerFieldToFormField("budgetPence")).toBe("budgetPounds");
   });
 
-  it("ignores fields with no control", () => {
-    expect(mapServerFieldToFormField("storeId")).toBeNull();
+  it("maps a store error to the store field", () => {
+    expect(mapServerFieldToFormField("storeId")).toBe("storeId");
+  });
+
+  it("ignores unknown fields with no control", () => {
+    expect(mapServerFieldToFormField("unknownField")).toBeNull();
   });
 });

@@ -427,7 +427,7 @@ describe("App", () => {
     expect(screen.getByRole("group", { name: /meal preferences/i })).toBeInTheDocument();
 
     await userEvent.click(screen.getByText(/add must-have items/i));
-    expect(screen.getByLabelText(/search aldi products/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/search catalogue products/i)).toBeInTheDocument();
 
     await userEvent.click(screen.getByText(/add allergies/i));
     expect(screen.getByRole("group", { name: /allergies to avoid/i })).toBeInTheDocument();
@@ -523,7 +523,7 @@ describe("must-have product selection", () => {
   }
 
   async function search(term: string): Promise<void> {
-    await userEvent.type(screen.getByLabelText(/search aldi products/i), term);
+    await userEvent.type(screen.getByLabelText(/search catalogue products/i), term);
   }
 
   it("debounces the catalogue search into a single request", async () => {
@@ -654,7 +654,7 @@ describe("must-have product selection", () => {
     await userEvent.click(screen.getByRole("radio", { name: /tight — 50%/i }));
     await userEvent.click(screen.getByRole("button", { name: /continue/i }));
     await userEvent.click(screen.getByText(/add must-have items/i));
-    await userEvent.type(screen.getByLabelText(/search aldi products/i), "chicken");
+    await userEvent.type(screen.getByLabelText(/search catalogue products/i), "chicken");
     await userEvent.click(
       await screen.findByRole("button", { name: /add chicken breast fillets/i }),
     );
