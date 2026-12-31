@@ -100,7 +100,7 @@ describe("planner supermarket choice", () => {
     expect(await screen.findByRole("radio", { name: /Aldi UK/ })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: /Tesco UK/ })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /plan your week/i })).toBeInTheDocument();
-    expect(screen.queryByLabelText(/weekly budget/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("spinbutton", { name: /weekly budget/i })).not.toBeInTheDocument();
   });
 
   it("remembers Tesco without opening a store flow", async () => {
@@ -133,7 +133,7 @@ describe("planner supermarket choice", () => {
     await userEvent.click(await screen.findByRole("radio", { name: /Tesco UK/ }));
     await userEvent.click(screen.getByRole("button", { name: /continue/i }));
 
-    const budget = screen.getByLabelText(/weekly budget/i);
+    const budget = screen.getByRole("spinbutton", { name: /weekly budget/i });
     await userEvent.clear(budget);
     await userEvent.type(budget, "91");
     await userEvent.click(screen.getByRole("button", { name: /continue/i }));
@@ -144,7 +144,7 @@ describe("planner supermarket choice", () => {
     await userEvent.click(screen.getByRole("radio", { name: /Aldi UK/ }));
     await userEvent.click(screen.getByRole("button", { name: /continue/i }));
 
-    expect(screen.getByLabelText(/weekly budget/i)).toHaveValue(91);
+    expect(screen.getByRole("spinbutton", { name: /weekly budget/i })).toHaveValue(91);
     expect(loadProfile().defaultRetailerId).toBe(ALDI.id);
   });
 });

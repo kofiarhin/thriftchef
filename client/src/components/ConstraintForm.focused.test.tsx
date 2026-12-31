@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from "react";
+import { useState, type ComponentProps, type ReactElement } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -15,7 +15,7 @@ const RETAILER_ID = "000000000000000000000e5c";
 interface HarnessProps {
   initialState?: Partial<ConstraintFormState>;
   serverIssues?: ValidationIssues;
-  onSubmit?: ReturnType<typeof vi.fn>;
+  onSubmit?: ComponentProps<typeof ConstraintForm>["onSubmit"];
 }
 
 function Harness({
@@ -96,7 +96,7 @@ describe("ConstraintForm focused wizard", () => {
     expect(
       screen.getByRole("heading", { name: /choose your supermarket/i }),
     ).toBeInTheDocument();
-    expect(screen.queryByLabelText(/weekly budget/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("spinbutton", { name: /weekly budget/i })).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/household size/i)).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("radio", { name: /tesco uk/i }));
@@ -105,7 +105,7 @@ describe("ConstraintForm focused wizard", () => {
     expect(
       screen.getByRole("heading", { name: /set your weekly budget/i }),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText(/weekly budget/i)).toBeInTheDocument();
+    expect(screen.getByRole("spinbutton", { name: /weekly budget/i })).toBeInTheDocument();
     expect(screen.queryByLabelText(/household size/i)).not.toBeInTheDocument();
 
     await next();
@@ -116,7 +116,7 @@ describe("ConstraintForm focused wizard", () => {
       }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/household size/i)).toBeInTheDocument();
-    expect(screen.queryByLabelText(/weekly budget/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("spinbutton", { name: /weekly budget/i })).not.toBeInTheDocument();
   });
 
   it("requires a supermarket before moving forward", async () => {
@@ -136,7 +136,7 @@ describe("ConstraintForm focused wizard", () => {
     renderHarness({ initialState: { retailerId: RETAILER_ID } });
 
     await next();
-    const budget = screen.getByLabelText(/weekly budget/i);
+    const budget = screen.getByRole("spinbutton", { name: /weekly budget/i });
     await userEvent.clear(budget);
     await userEvent.type(budget, "91");
     await next();
@@ -144,7 +144,7 @@ describe("ConstraintForm focused wizard", () => {
     expect(screen.getByLabelText(/household size/i)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /back/i }));
 
-    expect(screen.getByLabelText(/weekly budget/i)).toHaveValue(91);
+    expect(screen.getByRole("spinbutton", { name: /weekly budget/i })).toHaveValue(91);
   });
 
   it("walks through focused steps and generates only from Review", async () => {
